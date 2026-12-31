@@ -425,8 +425,9 @@ def chat_log(request):
         )
 
 
-@permission_classes([AllowAny])
+# permission_classes must sit below api_view; above it, DRF ignores it.
 @api_view(["POST"])
+@permission_classes([IsAuthenticated])
 def chat_output(request):
     prompt = request.data.get("message")
     history = request.data.get("history", "")
