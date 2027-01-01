@@ -14,7 +14,7 @@ from drf_yasg.utils import swagger_auto_schema
 from projects.models import *
 from rest_framework import status
 from rest_framework.decorators import api_view, permission_classes, action
-from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from users.utils import (
     INDIC_TRANS_SUPPORTED_LANGUAGES,
@@ -370,8 +370,9 @@ def download_all_projects(request):
         )
 
 
-@permission_classes([AllowAny])
+# permission_classes must sit below api_view; above it, DRF ignores it.
 @api_view(["POST"])
+@permission_classes([IsAuthenticated])
 def chat_log(request):
     try:
         interaction_json = request.data.get("interaction_json")
@@ -520,8 +521,9 @@ async def chat_output_stream_multi(request):
     return response
 
 
-@permission_classes([IsAuthenticated])
+# permission_classes must sit below api_view; above it, DRF ignores it.
 @api_view(["POST"])
+@permission_classes([IsAuthenticated])
 def upload_chat_image(request):
     image_file = request.FILES.get('image')
     user = request.user
@@ -544,3 +546,7 @@ def upload_chat_image(request):
                 {"error": f"Failed to upload image: {str(e)}"},
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
+    return Response(
+        {"error": "No image file provided"},
+        status=status.HTTP_400_BAD_REQUEST,
+    )
